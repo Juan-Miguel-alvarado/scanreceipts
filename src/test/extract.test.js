@@ -80,3 +80,11 @@ describe('recibo de gas (valores en la línea siguiente)', () => {
     expect(r['custom:alumbrado público'].value).toBe(4000)
   })
 })
+
+
+describe('empresa', () => {
+  it('no confunde "Río Claro" con la empresa Claro', () => {
+    const r = extractAll(pick(['empresa']), 'AGUAS DEL RÍO CLARO S.A. E.S.P.\nTotal a pagar $ 10.000')
+    expect(r.empresa.value).toContain('RÍO CLARO')
+  })
+})

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cn } from '@/lib/utils'
 
 export default function FieldPicker({ fields, selected, onToggle, onAddCustom }) {
   const [custom, setCustom] = useState('')
@@ -9,8 +10,7 @@ export default function FieldPicker({ fields, selected, onToggle, onAddCustom })
   }
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm">
-      <h2 className="mb-3 font-semibold text-slate-800">¿Qué quieres sacar?</h2>
+    <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
         {fields.map((f) => {
           const on = selected.includes(f.id)
@@ -18,23 +18,26 @@ export default function FieldPicker({ fields, selected, onToggle, onAddCustom })
             <button
               key={f.id}
               onClick={() => onToggle(f.id)}
-              className={`rounded-full border px-3 py-1 text-sm transition ${
-                on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-              }`}
+              aria-pressed={on}
+              className={cn(
+                'border px-3 py-1.5 text-sm transition-colors',
+                on ? 'border-foreground bg-foreground text-background' : 'border-input bg-background hover:border-foreground',
+              )}
             >
               {f.label}
             </button>
           )
         })}
       </div>
-      <form onSubmit={add} className="mt-3 flex gap-2">
+      <form onSubmit={add} className="border border-input bg-muted p-4">
+        <div className="mb-2 text-xs text-muted-foreground">Otro dato</div>
         <input
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
-          placeholder='Otro campo, como está escrito en el recibo (ej. "alumbrado público")'
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+          placeholder='Escríbelo como sale en el recibo, ej. "alumbrado público"'
+          className="w-full border border-foreground bg-background px-3 py-2.5 text-sm outline-none"
         />
-        <button className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-white">Agregar</button>
+        <div className="mt-2 text-xs text-muted-foreground">Presiona Enter para agregarlo.</div>
       </form>
     </div>
   )

@@ -1,32 +1,45 @@
 # Extractor
 
-Saca los datos de tus recibos de servicios (agua, luz, gas, internet…) en PDF o foto.
-Tú eliges qué quieres sacar y la app te arma una tabla que puedes corregir y descargar en CSV o JSON.
+Lee tus recibos de servicios (agua, luz, gas, internet) y saca los datos que necesitas, sin copiar nada a mano.
 
-## Cómo funciona
+![Demo de Extractor](docs/demo.gif)
 
-1. **Lee el archivo en tu navegador** (nada se sube a ningún servidor):
-   - PDF con texto → `pdfjs-dist`
-   - Foto o PDF escaneado → OCR con `tesseract.js` (español)
-2. **Busca los campos con reglas** (sin IA, gratis): palabras clave como "total a pagar",
-   "fecha límite", "subsidio", "descuento", más reglas para montos (`$ 45.300,00`), fechas y consumo (`m3`, `kWh`).
-3. Cada valor trae un punto de color según qué tan segura está la app.
-4. **Opcional:** si algo falta, el botón "Mejorar con IA" le pregunta solo esos campos a Claude Haiku
-   (el modelo más barato). Necesitas poner tu API key en *Ajustes*.
+*Los recibos del GIF son inventados.*
 
-## Campos
+## Qué hace
 
-Total, fecha de emisión, vencimiento, periodo, consumo, descuentos/subsidios (con el detalle),
-deuda anterior, referencia/contrato, empresa, titular, estrato. También puedes escribir un campo propio
-tal como aparece en el recibo (ej. "alumbrado público").
+- **Tú eliges qué sacar:** total a pagar, fecha límite, periodo, consumo, descuentos y subsidios, deuda anterior, referencia de pago, empresa, titular o estrato. También puedes agregar cualquier dato escribiéndolo como sale en el recibo (por ejemplo, "alumbrado público").
+- **Lee PDF y fotos.** Los PDF con texto se leen directo. Las fotos y los PDF escaneados pasan por OCR en español.
+- **Muchos recibos a la vez.** Suelta cientos de archivos: se leen en cola, uno por uno, con una barra de progreso. Al terminar te avisa cuántos hay que revisar.
+- **Fácil de revisar.** Cada dato tiene un indicador de confianza (seguro, revisar, dudoso). Hay un filtro "Con dudas", un buscador, y puedes corregir cualquier valor con un clic.
+- **Listo para Excel.** Descarga todo en CSV (con `;` para Excel en español) o en JSON.
+
+## Sin IA y sin servidor
+
+Todo pasa en tu navegador. Tus recibos no se suben a ningún lado.
+
+1. **Lectura:** [`pdfjs-dist`](https://github.com/mozilla/pdf.js) saca el texto de los PDF y [`tesseract.js`](https://github.com/naptha/tesseract.js) hace el OCR de las imágenes.
+2. **Búsqueda de datos:** un algoritmo de reglas (`src/lib/extract.js`) busca cada dato al lado de su título. Si el valor está en la fila de abajo, toma el que está en la misma columna, como pasa en muchos recibos colombianos. También reconoce montos (`$ 45.300,00`), fechas (`20 dic 2026`, `2026-11-28`), consumo (`m3`, `kWh`) y las empresas de servicios más comunes.
 
 ## Uso
 
 ```bash
 npm install
-npm run dev     # abre la app
-npm test        # pruebas del extractor
+npm run dev     # abre la app en http://localhost:5173
+npm test        # pruebas del algoritmo
 npm run build
 ```
 
-Para agregar o mejorar reglas, edita `src/lib/fields.js` y añade un caso en `src/test/extract.test.js`.
+Para probar con recibos propios desde la página de inicio, pon imágenes en `public/examples/` con los nombres `agua.jpg`, `luz.jpg` y `gas.jpg`. Esa carpeta está en `.gitignore` para que tus recibos nunca lleguen al repositorio.
+
+## Mejorar las reglas
+
+Las palabras que busca cada dato están en `src/lib/fields.js`. Si un recibo no sale bien:
+
+1. Abre "Ver texto leído" en la app para ver qué leyó.
+2. Agrega la palabra que usa ese recibo a las `keys` del dato.
+3. Agrega un caso en `src/test/extract.test.js` y corre `npm test`.
+
+## Stack
+
+React 19, Vite, Tailwind CSS 4, shadcn/ui, pdf.js y Tesseract.js.

@@ -34,10 +34,20 @@ function pageToText(items) {
   return rows.map((r) => r.parts.sort((a, b) => a.x - b.x).map((p) => p.s).join(' ')).join('\n')
 }
 
+async function renderThumb(page) {
+  const viewport = page.getViewport({ scale: 0.5 })
+  const canvas = document.createElement('canvas')
+  canvas.width = viewport.width
+  canvas.height = viewport.height
+  await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport }).promise
+  return canvas.toDataURL("image/jpeg", 0.7)
+}
+
 export async function readFile(file, onStatus = () => {}) {
   if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
     const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise
     const pages = []
+    const thumb = await renderThumb(await pdf.getPage(1))
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i)
       const text = pageToText((await page.getTextContent()).items)
@@ -54,12 +64,12 @@ export async function readFile(file, onStatus = () => {}) {
       await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport }).promise
       pages.push(await ocr(canvas))
     }
-    return { text: pages.join('\n'), method: 'pdf' }
+    return { text: pages.join('\n'), method: 'PDF', thumb }
   }
   if (file.type.startsWith('image/')) {
     onStatus('Leyendo imagen con OCR…')
-    return { text: await ocr(file), method: 'ocr' }
+    return { text: await ocr(file), method: 'Foto (OCR)', thumb: URL.createObjectURL(file) }
   }
-  if (file.type.startsWith('text/')) return { text: await file.text(), method: 'texto' }
+  if (file.type.startsWith('text/')) return { text: await file.text(), method: 'Texto', thumb: null }
   throw new Error('Formato no soportado. Usa PDF, JPG, PNG o TXT.')
 }
